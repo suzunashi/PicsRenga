@@ -1,7 +1,7 @@
 import AppKit
 import ViewerCore
 
-/// 画像ウィンドウの左端に、前後の画像を縦に並べる。
+/// 一枚絵ウィンドウの左端に、前後の画像を縦に並べる。
 /// ふだんはいまの画像が中央に来る。ホイールで送ると、ほかの画像も見て選べる。
 final class Filmstrip: NSView {
     static let width: CGFloat = 128

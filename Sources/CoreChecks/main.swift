@@ -126,7 +126,7 @@ store.move(to: temp.appendingPathComponent("外れたディスク")); store.wait
 store.write(key(1), sample)
 check(!store.isAvailable && !fm.fileExists(atPath: temp.appendingPathComponent("外れたディスク").path), "保存先がないときは勝手に作らない")
 
-print("敷き詰め")
+print("レンガ表示")
 var seed: UInt64 = 7
 func random() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat(seed >> 40) / CGFloat(1 << 24) }
 for n in [1, 2, 3, 7, 50, 500] {

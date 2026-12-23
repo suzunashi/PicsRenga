@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item("すべて選択", #selector(NSText.selectAll(_:)), "a"),
         ])
         _ = menu("表示", [
-            item("タイル表示/敷き詰め表示を切り替え", #selector(MainWindowController.toggleMosaic(_:)), "l"),
+            item("タイル表示/レンガ表示を切り替え", #selector(MainWindowController.toggleMosaic(_:)), "l"),
             .separator(),
             item("次の画像", #selector(ViewerWindowController.showNext(_:))),
             item("前の画像", #selector(ViewerWindowController.showPrevious(_:))),
@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item("フルスクリーン", #selector(NSWindow.toggleFullScreen(_:)), "f"),
         ])
         NSApp.windowsMenu = menu("ウインドウ", [
-            item("画像一覧を表示", #selector(showMain), "1", self),
+            item("サムネイルリストウィンドウを表示", #selector(showMain), "1", self),
             item("しまう", #selector(NSWindow.performMiniaturize(_:)), "m"),
         ])
         NSApp.mainMenu = bar

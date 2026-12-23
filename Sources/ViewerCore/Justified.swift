@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// 敷き詰め表示の並べ方。縦横比を変えず、切り取らずに、すべての行を横幅いっぱいにそろえる。
+/// レンガ表示の並べ方。縦横比を変えず、切り取らずに、すべての行を横幅いっぱいにそろえる。
 public enum Justified {
     /// 各行に入れる枚数を決める。行の高さが target に近くなる組み合わせを、全体で選ぶ。
     static func rows(ratios: [CGFloat], width: CGFloat, target: CGFloat, gap: CGFloat = 0) -> [Range<Int>] {

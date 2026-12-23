@@ -1,7 +1,7 @@
 import AppKit
 import ViewerCore
 
-/// 敷き詰め表示の並べ方を、一覧の部品に伝える
+/// レンガ表示の並べ方を、一覧の部品に伝える
 final class MosaicLayout: NSCollectionViewLayout {
     var ratios: [CGFloat] = []
     var rowHeight: CGFloat = 240
@@ -38,7 +38,7 @@ final class MosaicLayout: NSCollectionViewLayout {
     override func shouldInvalidateLayout(forBoundsChange newBounds: NSRect) -> Bool { newBounds.width != width }
 }
 
-/// 敷き詰めに必要な縦横比を、裏で調べて覚えておく
+/// レンガ表示に必要な縦横比を、裏で調べて覚えておく
 final class AspectRatios {
     private var known: [String: CGFloat] = [:]
     private var run = 0

@@ -13,7 +13,7 @@ enum Settings {
         get { d.object(forKey: "thumbnailSize") as? Double ?? 240 }
         set { d.set(newValue, forKey: "thumbnailSize") }
     }
-    /// 画像ウィンドウの左端のサムネイル
+    /// 一枚絵ウィンドウの左端のサムネイル
     static var showsFilmstrip: Bool {
         get { d.object(forKey: "showsFilmstrip") as? Bool ?? true }
         set { d.set(newValue, forKey: "showsFilmstrip") }
@@ -28,7 +28,7 @@ enum Settings {
         get { d.stringArray(forKey: "expandedLists") ?? [] }
         set { d.set(newValue, forKey: "expandedLists") }
     }
-    /// 敷き詰め表示にするか
+    /// レンガ表示にするか
     static var isMosaic: Bool {
         get { d.bool(forKey: "isMosaic") }
         set { d.set(newValue, forKey: "isMosaic") }

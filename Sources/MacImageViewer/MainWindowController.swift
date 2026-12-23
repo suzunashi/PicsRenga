@@ -15,6 +15,7 @@ enum Place: Equatable {
     }
 }
 
+/// サムネイルリストウィンドウ。フォルダの中身を、タイル表示かレンガ表示で並べる
 final class MainWindowController: NSWindowController, NSMenuItemValidation, NSToolbarDelegate, NSToolbarItemValidation {
     let tree = FolderTreeController()
     let grid = GridController()
@@ -114,7 +115,7 @@ final class MainWindowController: NSWindowController, NSMenuItemValidation, NSTo
             NSImageView(image: NSImage(systemSymbolName: name, accessibilityDescription: nil)!)
         }
         modeSwitch.segmentCount = 2
-        for (i, symbol, tip) in [(0, "square.grid.2x2", "タイル表示"), (1, "rectangle.3.group.fill", "敷き詰め表示")] {
+        for (i, symbol, tip) in [(0, "square.grid.2x2", "タイル表示"), (1, "rectangle.3.group.fill", "レンガ表示")] {
             modeSwitch.setImage(NSImage(systemSymbolName: symbol, accessibilityDescription: tip), forSegment: i)
             modeSwitch.setToolTip(tip, forSegment: i)
         }
@@ -489,7 +490,7 @@ final class MainWindowController: NSWindowController, NSMenuItemValidation, NSTo
     // MARK: ファイルの移動
 
     private func filesMoved(_ done: [FileMove]) {
-        // 開いている画像ウィンドウも、新しい場所を見るようにする
+        // 開いている一枚絵ウィンドウも、新しい場所を見るようにする
         let places = Dictionary(done.map { ($0.from.path, $0.to) }, uniquingKeysWith: { $1 })
         viewers.forEach { $0.filesMoved(places) }
         needsRedraw = true

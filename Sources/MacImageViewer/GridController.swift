@@ -47,7 +47,7 @@ final class ThumbnailItem: NSCollectionViewItem {
     private var showsTiles = false
     private let badges = FlagBadges(overlay: true)
     private let selectionFrame = CALayer()
-    /// 敷き詰め表示。画像は枠いっぱいに、フォルダは中の画像と名前を見せる。
+    /// レンガ表示。画像は枠いっぱいに、フォルダは中の画像と名前を見せる。
     var isMosaic = false {
         didSet {
             guard isMosaic != oldValue else { return }
@@ -298,14 +298,14 @@ final class GridController: NSViewController, NSCollectionViewDataSource, NSColl
     /// ファイルをフォルダの上に落としたとき
     var onDrop: ((URL, [ImageFile]) -> Void)?
     private(set) var folders: [URL] = []
-    /// 画像だけの並び。画像ウィンドウの「次へ・前へ」はこれを使う。
+    /// 画像だけの並び。一枚絵ウィンドウの「次へ・前へ」はこれを使う。
     private(set) var files: [ImageFile] = []
     private let grid = GridView()
     private let layout = NSCollectionViewFlowLayout()
     private let mosaic = MosaicLayout()
     private let ratios = AspectRatios()
     private(set) var isMosaic = Settings.isMosaic
-    /// 敷き詰め表示では、縦横比が分かった画像から順に出す
+    /// レンガ表示では、縦横比が分かった画像から順に出す
     private var shownFiles: Int { isMosaic ? mosaic.ratios.count - folders.count : files.count }
     private var emptyText: String?
     private let message = NSTextField(wrappingLabelWithString: "")
@@ -441,7 +441,7 @@ final class GridController: NSViewController, NSCollectionViewDataSource, NSColl
         }
     }
 
-    /// 敷き詰め表示では、画像の間から見える下地が黒い線になる
+    /// レンガ表示では、画像の間から見える下地が黒い線になる
     private func paintBackground() { grid.backgroundColors = [isMosaic ? .black : .controlBackgroundColor] }
 
     private func loadRatios() {

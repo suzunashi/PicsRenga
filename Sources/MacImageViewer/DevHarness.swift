@@ -146,7 +146,7 @@ enum DevHarness {
         all.first { $0.title == "名前を変えて移動" }?.performClick(nil)
         _ = await wait(5) { !main.moves.isBusy && main.grid.files.count == 1 }
         say("移動後: \(state())「\(main.moves.hudText)」")
-        say("移動後のフラグ: 行き先 \(Flags.store.flags(of: sub.appendingPathComponent("1.jpg").path))、画像ウィンドウ \(main.latestViewer!.shownFlags)")
+        say("移動後のフラグ: 行き先 \(Flags.store.flags(of: sub.appendingPathComponent("1.jpg").path))、一枚絵ウィンドウ \(main.latestViewer!.shownFlags)")
         main.undoMove(nil)
         _ = await wait(5) { !main.moves.isBusy && main.grid.files.count == 3 }
         say("元に戻す: \(state()) フラグ \(Flags.store.flags(of: room.appendingPathComponent("1.jpg").path))「\(main.moves.hudText)」")
@@ -231,12 +231,12 @@ enum DevHarness {
         await answer(main.window, "ゴミ箱に入れる")
         await settle(4)
         say("2個を削除: 残り \(names(many)) ゴミ箱 \(names(bin))「\(main.moves.hudText)」フラグ \(Flags.store.flags(of: many.appendingPathComponent("2.jpg").path))")
-        say("開いていた画像ウィンドウ: \(watching.window!.title) \(watching.index + 1)枚目(変わらない)")
+        say("開いていた一枚絵ウィンドウ: \(watching.window!.title) \(watching.index + 1)枚目(変わらない)")
         watching.move(3)
         watching.deleteFiles(nil)
         await answer(watching.window, "ゴミ箱に入れる")
         await settle(3)
-        say("画像ウィンドウで最後を削除: → \(watching.window!.title)「\(watching.noticeText ?? "")」並び \(watching.strip.shownIndexes)")
+        say("一枚絵ウィンドウで最後を削除: → \(watching.window!.title)「\(watching.noticeText ?? "")」並び \(watching.strip.shownIndexes)")
         if let movie = originalMovie {
             // 再生中の動画を削除。1回目は失敗させて、開き直すことも確かめる。
             try! fm.copyItem(at: movie.url, to: many.appendingPathComponent("0.mp4"))
@@ -278,7 +278,7 @@ enum DevHarness {
         main.moves.delete(remote, in: main.window)
         await answer(main.window, "削除")
         await settle(0)
-        say("NASの扱いで全部: 残り \(names(many))「\(main.moves.hudText)」画像ウィンドウは閉じた: \(watching.window?.isVisible == false)")
+        say("NASの扱いで全部: 残り \(names(many))「\(main.moves.hudText)」一枚絵ウィンドウは閉じた: \(watching.window?.isVisible == false)")
         main.goBack(nil)
 
         main.goBack(nil)
@@ -438,7 +438,7 @@ enum DevHarness {
         main.grid.select([head])
         Flags.toggle(4, main.grid.selectedFiles)
         main.openViewer(at: 0)
-        say("フラグ: 1枚目の印 \(main.grid.shownFlags(head))、2枚目 \(main.grid.shownFlags(head + 1))、画像ウィンドウ \(main.latestViewer!.shownFlags)、件数 \(Flags.store.counts)")
+        say("フラグ: 1枚目の印 \(main.grid.shownFlags(head))、2枚目 \(main.grid.shownFlags(head + 1))、一枚絵ウィンドウ \(main.latestViewer!.shownFlags)、件数 \(Flags.store.counts)")
         main.latestViewer?.close()
         main.tree.flags.setExpanded(true, animated: false)
         main.window!.contentView!.layoutSubtreeIfNeeded()
@@ -487,14 +487,14 @@ enum DevHarness {
 
         await checkMoves(main, folder)
 
-        // 敷き詰め
+        // レンガ表示
         let m = CACurrentMediaTime()
         main.toggleMosaic(nil)
         _ = await wait(20) { main.grid.itemCount == main.grid.folders.count + main.grid.files.count && main.grid.isVisiblePartReady }
         let frames = (0..<main.grid.itemCount).map(main.grid.frame)
         let covered = frames.reduce(0) { $0 + ($1.width + 1) * ($1.height + 1) }
         let area = (main.grid.width + 1) * ((frames.last?.maxY ?? 0) + 1)
-        say("敷き詰め: フォルダ\(main.grid.folders.count)個と合わせて\(frames.count)個、出そろうまで \(ms((CACurrentMediaTime() - m) * 1000))、1の線以外のすき間 \(area - covered)、見えている \(main.grid.visibleCount)枚")
+        say("レンガ表示: フォルダ\(main.grid.folders.count)個と合わせて\(frames.count)個、出そろうまで \(ms((CACurrentMediaTime() - m) * 1000))、1の線以外のすき間 \(area - covered)、見えている \(main.grid.visibleCount)枚")
         main.toggleMosaic(nil)
         try? await Task.sleep(for: .milliseconds(300))
 

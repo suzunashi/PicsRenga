@@ -1,7 +1,7 @@
 import AppKit
 import ViewerCore
 
-/// 大きく表示するウィンドウ
+/// 一枚絵ウィンドウ。画像や動画を1つずつ大きく表示する
 final class ViewerWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation {
     var onClose: (() -> Void)?
     var onDelete: ((ImageFile) -> Void)?
