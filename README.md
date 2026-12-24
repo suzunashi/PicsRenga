@@ -19,6 +19,7 @@
 ## 目次
 
 - [インストール方法](#インストール方法)
+- [ビルド方法](#ビルド方法)
 - [2種類のウィンドウ](#2種類のウィンドウ)
 - [サムネイルリストウィンドウ](#サムネイルリストウィンドウ)
 - [一枚絵ウィンドウ](#一枚絵ウィンドウ)
@@ -50,6 +51,30 @@ macOS 14以降で使えます。AppleシリコンのMacと、IntelのMacの両�
 次からは、ダブルクリックだけで開けます。くわしくは、[Appleの説明](https://support.apple.com/ja-jp/102445)を見てください。
 
 はじめて開くフォルダでは、見てよいかをMacが確認することがあります。「許可」を選んでください。
+
+## ビルド方法
+
+ダウンロードしたものを使う代わりに、ソースから自分のMacで作ることもできます。使うだけなら、この作業はいりません。
+
+必要なのは、macOS 14以降と、Swift 6以降が入ったAppleの開発用ツール(Command Line Tools)です。Xcode本体は不要です。
+
+1. 「ターミナル」を開き、Command Line Toolsを入れます。すでに入っている場合は、そのように表示されるので次へ進みます。
+
+   ```bash
+   xcode-select --install
+   ```
+
+2. ソースをダウンロードして、ビルドします。
+
+   ```bash
+   git clone https://github.com/suzunashi/PicsRenga.git
+   cd PicsRenga
+   ./build.sh
+   ```
+
+3. 「できました」と出たら、`build` フォルダの中に `PicsRenga.app` ができています。「アプリケーション」フォルダへ入れて、ダブルクリックで開きます。
+
+`build.sh` で作ったアプリは、ビルドしたMacと同じ種類のMac(AppleシリコンかIntel)用で、中にビルドしたフォルダの場所が残ります。ほかの人に配るときは、`./release.sh` を使ってください。両方の種類のMacで動くzipが、`dist` フォルダにできます。
 
 ## 2種類のウィンドウ
 
@@ -216,14 +241,7 @@ PicsRengaの中で移したときは、付いたままです。Finderなどで�
 
 ## 開発者向け
 
-SwiftとAppKitで作っています。外部のライブラリは使っていません。Xcode本体は不要で、Command Line Toolsだけでビルドできます。
-
-```bash
-xcode-select --install
-git clone https://github.com/suzunashi/PicsRenga.git
-cd PicsRenga
-./build.sh
-```
+SwiftとAppKitで作っています。外部のライブラリは使っていません。ビルドの手順は[ビルド方法](#ビルド方法)にあります。
 
 - `./build.sh`: ビルドと自動チェックをして、`build/PicsRenga.app` を作ります。
 - `./release.sh`: AppleシリコンとIntelの両方で動く配布用のzipを、`dist` フォルダに作ります。
