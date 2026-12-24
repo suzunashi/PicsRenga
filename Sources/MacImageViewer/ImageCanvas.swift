@@ -15,6 +15,12 @@ final class ImageCanvas: NSView {
     private let videoLayer = AVPlayerLayer()
     private var videoReady: NSKeyValueObservation?
     private var animationID = 0
+    private var stepper = WheelStepper()
+    private var isPressed = false
+    /// 左ボタンを押している間に、ホイールを使ったか
+    private var usedWheel = false
+    /// 左ボタンを押しながらホイールを回した位置。ここから離れるまでは、手ぶれとみなして画像を動かさない。
+    private var wheelPoint: CGPoint?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -143,8 +149,20 @@ final class ImageCanvas: NSView {
     func resetZoom() { change { $0.fit() } }
 
     override func scrollWheel(with event: NSEvent) {
-        // 指を離したあとの惰性では拡大し続けない
+        // 指を離したあとの惰性では動かし続けない
         guard event.momentumPhase.isEmpty, event.scrollingDeltaY != 0 else { return }
+        if isPressed {
+            usedWheel = true
+            wheelPoint = point(event)
+            zoom(with: event)
+            return
+        }
+        let step = stepper.step(delta: event.scrollingDeltaY, isPrecise: event.hasPreciseScrollingDeltas,
+                                isStart: event.phase.contains(.began), time: event.timestamp)
+        if step != 0 { onStep?(step) }
+    }
+
+    private func zoom(with event: NSEvent) {
         // 「ナチュラルなスクロール」の設定によらず、ホイールを奥へ回すと拡大
         let away = event.isDirectionInvertedFromDevice ? -event.scrollingDeltaY : event.scrollingDeltaY
         let amount = event.hasPreciseScrollingDeltas ? away * 0.008 : min(max(away, -4), 4) * 0.15
@@ -157,17 +175,34 @@ final class ImageCanvas: NSView {
 
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        if event.clickCount == 2 { toggleActualSize(at: point(event)) }
+        // 押しながらホイールを使った直後の押し直しは、ダブルクリックとして扱わない
+        let isDoubleClick = event.clickCount == 2 && !usedWheel
+        isPressed = true
+        usedWheel = false
+        wheelPoint = nil
+        if isDoubleClick { toggleActualSize(at: point(event)) }
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if let start = wheelPoint {
+            let now = point(event)
+            guard hypot(now.x - start.x, now.y - start.y) > 8 else { return }
+            wheelPoint = nil
+        }
         NSCursor.closedHand.set()
         change { $0.pan(dx: event.deltaX, dy: -event.deltaY) }
         onMouse?(point(event))
     }
 
-    override func mouseUp(with event: NSEvent) { NSCursor.arrow.set() }
-    override func mouseMoved(with event: NSEvent) { onMouse?(point(event)) }
+    override func mouseUp(with event: NSEvent) {
+        isPressed = false
+        wheelPoint = nil
+        NSCursor.arrow.set()
+    }
+    override func mouseMoved(with event: NSEvent) {
+        isPressed = false // 離した知らせが届かなかったときのため
+        onMouse?(point(event))
+    }
     override func mouseEntered(with event: NSEvent) { onMouse?(point(event)) }
     override func mouseExited(with event: NSEvent) { onMouse?(nil) }
 

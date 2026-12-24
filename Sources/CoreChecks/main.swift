@@ -359,6 +359,13 @@ flags.waitForSaves()
 check(FlagStore(file: temp.appendingPathComponent("記録2/flags.json"), defaultLabels: names).flags(of: b2.path) == [4]
       && flags.flags(of: b.path).isEmpty, "移動すると、フラグも付いていく")
 
+print("ホイール")
+var wheel = WheelStepper()
+check([-1, -7, 0.1].map { wheel.step(delta: $0, isPrecise: false, isStart: false, time: 0) } == [1, 1, -1], "ふつうのホイールは、1目盛りで1枚")
+check((0..<9).map { wheel.step(delta: -15, isPrecise: true, isStart: $0 == 0, time: Double($0) * 0.05) } == [0, 0, 1, 0, 0, 1, 0, 0, 1],
+      "細かく動くものは、一定の距離で1枚")
+check((0..<10).map { wheel.step(delta: 100, isPrecise: true, isStart: $0 == 0, time: 1 + Double($0) * 0.01) }.reduce(0, +) == -1, "勢いよく送っても、通り過ぎない")
+
 print("読み込み係")
 let loader = KeyedLoader<NSNumber>(memoryLimit: 1000, localThreads: 1, remoteThreads: 1, cost: { _ in 1 }) { f in
     Thread.sleep(forTimeInterval: 0.02); return NSNumber(value: f.size)

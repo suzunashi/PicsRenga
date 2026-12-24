@@ -30,6 +30,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate, NSMenu
     private let resetButton = NSButton(title: "リセット", target: nil, action: nil)
     private let expandButton = NSButton(title: "拡げる", target: nil, action: nil)
     private let stripButton = NSButton(title: "サムネイル", target: nil, action: nil)
+    let helpButton = MouseHelpButton()
     private var canvasLeading: NSLayoutConstraint!
     private var canvasBottom: NSLayoutConstraint!
     let video = VideoController()
@@ -156,10 +157,10 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate, NSMenu
         flagButton.imagePosition = .imageLeading
         bar.setViews([stripButton, delete, flagButton, badges], in: .leading)
         bar.setViews([previous, counter, next], in: .center)
-        bar.setViews([smaller, larger, resetButton, sizeButton, expandButton], in: .trailing)
+        bar.setViews([smaller, larger, resetButton, sizeButton, expandButton, helpButton], in: .trailing)
         bar.spacing = 6
         bar.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
-        for case let b as NSButton in bar.views { b.bezelStyle = .push }
+        for case let b as NSButton in bar.views where b !== helpButton { b.bezelStyle = .push }
 
         let root = NSView()
         for v in [bar, filmstrip, canvas, video.bar] as [NSView] {
@@ -456,6 +457,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate, NSMenu
         requestID += 1
         canvas.stopAnimation()
         filmstrip.stop()
+        helpButton.hideHelp()
         video.close()
         if let thumbTicket { Library.thumbnails.cancel(thumbTicket) }
         if let fullTicket { Library.fullImages.cancel(fullTicket) }

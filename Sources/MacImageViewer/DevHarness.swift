@@ -353,26 +353,48 @@ enum DevHarness {
         say("末尾で次へ → \(viewer.index + 1)枚目「\(viewer.noticeText ?? "")」")
         _ = await wait { viewer.isFullShown }
 
-        // 本物と同じホイールの信号を画面に渡す
+        // 本物と同じ信号をウィンドウに渡す
         let canvas = viewer.canvas
         let local = CGPoint(x: canvas.bounds.width * 0.55, y: canvas.bounds.height * 0.6)
-        let before = canvas.viewport
-        var slow = 0.0
-        for _ in 0..<10 {
-            let event = CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: 1, wheel2: 0, wheel3: 0)!
+        func wheel(_ amount: Int32) {
+            let event = CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: amount, wheel2: 0, wheel3: 0)!
             let onScreen = viewer.window!.convertPoint(toScreen: canvas.convert(local, to: nil))
             event.location = CGPoint(x: onScreen.x, y: NSScreen.screens[0].frame.height - onScreen.y)
-            let t = CACurrentMediaTime()
-            if let e = NSEvent(cgEvent: event) {
-                // ウィンドウに属さない信号では座標が画面基準になるため、計算で合わせる
-                let p = e.window == nil ? viewer.window!.convertPoint(fromScreen: e.locationInWindow) : e.locationInWindow
-                if hypot(p.x - canvas.convert(local, to: nil).x, p.y - canvas.convert(local, to: nil).y) > 2 { say("座標のずれ: \(p)") }
-                canvas.scrollWheel(with: e)
-            }
+            if let e = NSEvent(cgEvent: event) { canvas.scrollWheel(with: e) }
             CATransaction.flush()
-            slow = max(slow, (CACurrentMediaTime() - t) * 1000)
         }
-        say("ホイール10回: 倍率 \(String(format: "%.3f → %.3f", before.scale, canvas.viewport.scale))、1回の処理 最大 \(ms(slow))")
+        func mouse(_ type: NSEvent.EventType, _ offset: CGFloat = 0, count: Int = 1) {
+            let p = canvas.convert(local, to: nil)
+            let e = NSEvent.mouseEvent(with: type, location: CGPoint(x: p.x + offset, y: p.y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                       windowNumber: viewer.window!.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1)!
+            switch type {
+            case .leftMouseDown: canvas.mouseDown(with: e)
+            case .leftMouseUp: canvas.mouseUp(with: e)
+            default: canvas.mouseDragged(with: e)
+            }
+        }
+        let index0 = viewer.index, before = canvas.viewport
+        var seen: [Int] = []
+        for n in [-1, -1, 1, 1] as [Int32] { wheel(n); seen.append(viewer.index - index0) }
+        say("ホイール(下・下・上・上): 位置 \(seen)、倍率は変わらない \(canvas.viewport.mode == .fit)")
+        _ = await wait { viewer.isFullShown }
+        mouse(.leftMouseDown)
+        for _ in 0..<10 { wheel(1) }
+        let zoomed = canvas.viewport
+        mouse(.leftMouseDragged, 3)
+        let trembled = canvas.viewport.rect == zoomed.rect
+        mouse(.leftMouseDragged, 30)
+        mouse(.leftMouseUp)
+        mouse(.leftMouseDown, count: 2)
+        mouse(.leftMouseUp, count: 2)
+        say("左を押しながらホイール10回: 倍率 \(String(format: "%.3f → %.3f", before.scale, zoomed.scale))、\(viewer.index == index0 ? "同じ画像のまま" : "画像が変わった")、手ぶれで動かない \(trembled)、直後の押し直しで倍率が戻らない \(canvas.viewport.scale == zoomed.scale)")
+        mouse(.leftMouseDown, count: 2)
+        mouse(.leftMouseUp, count: 2)
+        say("ふつうのダブルクリックで全体表示: \(canvas.viewport.mode == .fit)")
+        viewer.helpButton.showHelp()
+        say("「?」の説明: \(viewer.helpButton.helpWindow?.isVisible == true) \(viewer.helpButton.accessibilityHelp() ?? "")")
+        viewer.helpButton.hideHelp()
+        canvas.toggleActualSize()
         canvas.toggleActualSize()
         say("全体表示に戻る: \(canvas.viewport.rect == before.rect)")
         // 本物のマウスの位置に左右されないよう、位置を直接渡す
