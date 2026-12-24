@@ -32,23 +32,22 @@
 
 ## インストール方法
 
-macOS 14以降で使えます。いまは完成品の配布はなく、自分のMacで組み立てて使います。
+macOS 14以降で使えます。AppleシリコンのMacと、IntelのMacの両方に対応しています。
 
-1. 「ターミナル」を開き、次の1行を実行して、Appleの開発用ツールを入れます。すでに入っている場合は、そのように表示されるので次へ進みます。
+1. [ダウンロードのページ](https://github.com/suzunashi/PicsRenga/releases/latest)を開き、「Assets」の中の `PicsRenga-` で始まるzipをダウンロードします。
+2. zipをダブルクリックして開き、出てきた `PicsRenga.app` を「アプリケーション」フォルダへ入れます。
+3. `PicsRenga.app` をダブルクリックします。**最初の1回は警告が出て、開けません。** 次の手順で開いてください。
 
-   ```bash
-   xcode-select --install
-   ```
+### 最初の警告が出たときの開き方
 
-2. 続けて、次の3行を順に実行します。
+このアプリは、Appleの確認(公証)を受けていません。そのため、開発元や安全性を確認できないという警告が出ます。このページからダウンロードしたものだと確かめたうえで、使うかどうかを決めてください。
 
-   ```bash
-   git clone https://github.com/suzunashi/PicsRenga.git
-   cd PicsRenga
-   ./build.sh
-   ```
+1. 警告の画面を、「ゴミ箱に入れる」を選ばずに閉じます。
+2. 「システム設定」→「プライバシーとセキュリティ」を開き、下の方の「セキュリティ」までスクロールします。
+3. PicsRengaについての表示の近くにある「このまま開く」を押します。このボタンが出るのは、アプリを開こうとしてから約1時間です。
+4. もう一度確認が出たら開く方を選び、求められたらMacのログインパスワードを入力します。
 
-3. 「できました」と出たら、`build` フォルダの中に `PicsRenga.app` ができています。「アプリケーション」フォルダへ入れて、ダブルクリックで開きます。
+次からは、ダブルクリックだけで開けます。くわしくは、[Appleの説明](https://support.apple.com/ja-jp/102445)を見てください。
 
 はじめて開くフォルダでは、見てよいかをMacが確認することがあります。「許可」を選んでください。
 
@@ -219,7 +218,15 @@ PicsRengaの中で移したときは、付いたままです。Finderなどで�
 
 SwiftとAppKitで作っています。外部のライブラリは使っていません。Xcode本体は不要で、Command Line Toolsだけでビルドできます。
 
+```bash
+xcode-select --install
+git clone https://github.com/suzunashi/PicsRenga.git
+cd PicsRenga
+./build.sh
+```
+
 - `./build.sh`: ビルドと自動チェックをして、`build/PicsRenga.app` を作ります。
+- `./release.sh`: AppleシリコンとIntelの両方で動く配布用のzipを、`dist` フォルダに作ります。
 - `Sources/ViewerCore`: フォルダの読み取り、画像の読み込み、縮小画像の保存、表示位置の計算
 - `Sources/MacImageViewer`: 画面
 - `Sources/CoreChecks`: 自動チェック
